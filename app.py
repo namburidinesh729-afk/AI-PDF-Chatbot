@@ -9,7 +9,7 @@ from core.chatbot import ask_groq
 from core.summary import generate_summary
 from core.quiz import generate_quiz, quiz_to_markdown
 from core.notes import generate_notes
-from core.flashcards import generate_flashcards
+from core.flashcards import generate_flashcards, flashcards_to_markdown
 from core.interview import generate_interview_questions
 from core.transcription import transcribe_audio
 from utils.export_pdf import create_pdf
@@ -57,6 +57,12 @@ if "quiz_submitted" not in st.session_state:
     st.session_state.quiz_submitted = False
 if "quiz_attempt" not in st.session_state:
     st.session_state.quiz_attempt = 0
+if "flashcard_index" not in st.session_state:
+    st.session_state.flashcard_index = 0
+if "flashcard_show_answer" not in st.session_state:
+    st.session_state.flashcard_show_answer = False
+if "flashcard_revision" not in st.session_state:
+    st.session_state.flashcard_revision = []
 # ------------------------------------
 # Hero Banner
 # ------------------------------------
@@ -180,6 +186,9 @@ with st.sidebar:
                 st.session_state.chat_history = []
                 st.session_state.quiz_index = 0
                 st.session_state.quiz_submitted = False
+                st.session_state.flashcard_index = 0
+                st.session_state.flashcard_show_answer = False
+                st.session_state.flashcard_revision = []
             st.success(f"""
         ### ✅ Processing Complete
         📚 **{len(uploaded_files)} PDF(s) processed successfully!**
@@ -265,6 +274,9 @@ if st.session_state.db is not None:
         with st.spinner("Generating Flashcards..."):
             try:
                 st.session_state.flashcards = generate_flashcards(context)
+                st.session_state.flashcard_index = 0
+                st.session_state.flashcard_show_answer = False
+                st.session_state.flashcard_revision = []
             except Exception as e:
                 st.error(
                     f"❌ {e}"
@@ -374,11 +386,47 @@ with tab3:
 
 with tab4:
     if st.session_state.flashcards:
-        st.write(st.session_state.flashcards)
-        show_download_buttons(
-            st.session_state.flashcards,
-            "flashcards"
-        )
+        flashcards = st.session_state.flashcards
+        flashcard_index = st.session_state.flashcard_index
+        card = flashcards[flashcard_index]
+        marked_for_revision = flashcard_index in st.session_state.flashcard_revision
+
+        st.caption(f"Flashcard {flashcard_index + 1} of {len(flashcards)} · Marked for revision: {len(st.session_state.flashcard_revision)}")
+        st.progress((flashcard_index + 1) / len(flashcards))
+        st.subheader("Front")
+        st.info(card["front"])
+
+        if st.session_state.flashcard_show_answer:
+            st.subheader("Back")
+            st.success(card["back"])
+            if st.button("Hide answer", use_container_width=True):
+                st.session_state.flashcard_show_answer = False
+                st.rerun()
+        elif st.button("Show answer", use_container_width=True):
+            st.session_state.flashcard_show_answer = True
+            st.rerun()
+
+        previous, revision, next_card = st.columns(3)
+        with previous:
+            if st.button("← Previous", disabled=flashcard_index == 0, use_container_width=True):
+                st.session_state.flashcard_index -= 1
+                st.session_state.flashcard_show_answer = False
+                st.rerun()
+        with revision:
+            revision_label = "✓ Marked" if marked_for_revision else "☆ Mark for revision"
+            if st.button(revision_label, use_container_width=True):
+                if marked_for_revision:
+                    st.session_state.flashcard_revision.remove(flashcard_index)
+                else:
+                    st.session_state.flashcard_revision.append(flashcard_index)
+                st.rerun()
+        with next_card:
+            if st.button("Next →", disabled=flashcard_index == len(flashcards) - 1, use_container_width=True):
+                st.session_state.flashcard_index += 1
+                st.session_state.flashcard_show_answer = False
+                st.rerun()
+
+        show_download_buttons(flashcards_to_markdown(flashcards), "flashcards")
     else:
         st.info(
             "🧠 Generate flashcards from the sidebar to view them here."
