@@ -7,7 +7,7 @@ from database.vector_store import (
 )
 from core.chatbot import ask_groq
 from core.summary import generate_summary
-from core.quiz import generate_quiz
+from core.quiz import generate_quiz, quiz_to_markdown
 from core.notes import generate_notes
 from core.flashcards import generate_flashcards
 from core.interview import generate_interview_questions
@@ -51,6 +51,12 @@ if "last_uploaded_file" not in st.session_state:
     st.session_state.last_uploaded_file = ""      
 if "voice_recorder_id" not in st.session_state:
     st.session_state.voice_recorder_id = 0
+if "quiz_index" not in st.session_state:
+    st.session_state.quiz_index = 0
+if "quiz_submitted" not in st.session_state:
+    st.session_state.quiz_submitted = False
+if "quiz_attempt" not in st.session_state:
+    st.session_state.quiz_attempt = 0
 # ------------------------------------
 # Hero Banner
 # ------------------------------------
@@ -172,6 +178,8 @@ with st.sidebar:
                 st.session_state.interview = None
                 st.session_state.messages = []
                 st.session_state.chat_history = []
+                st.session_state.quiz_index = 0
+                st.session_state.quiz_submitted = False
             st.success(f"""
         ### ✅ Processing Complete
         📚 **{len(uploaded_files)} PDF(s) processed successfully!**
@@ -232,6 +240,9 @@ if st.session_state.db is not None:
         with st.spinner("Generating Quiz..."):
             try:
                 st.session_state.quiz = generate_quiz(context)
+                st.session_state.quiz_index = 0
+                st.session_state.quiz_submitted = False
+                st.session_state.quiz_attempt += 1
             except Exception as e:
                 st.error(
                     f"❌ {e}"
@@ -294,11 +305,56 @@ with tab1:
 
 with tab2:
     if st.session_state.quiz:
-        st.markdown(st.session_state.quiz)
-        show_download_buttons(
-            st.session_state.quiz,
-            "quiz"
-        )
+        quiz = st.session_state.quiz
+        quiz_index = st.session_state.quiz_index
+        attempt = st.session_state.quiz_attempt
+
+        if not st.session_state.quiz_submitted:
+            item = quiz[quiz_index]
+            st.caption(f"Question {quiz_index + 1} of {len(quiz)}")
+            st.progress((quiz_index + 1) / len(quiz))
+            st.subheader(item["question"])
+            st.radio(
+                "Choose one answer",
+                options=["A", "B", "C", "D"],
+                format_func=lambda option: f"{option}. {item['options'][option]}",
+                key=f"quiz_choice_{attempt}_{quiz_index}",
+            )
+            previous, next_question, submit = st.columns(3)
+            with previous:
+                if st.button("← Previous", disabled=quiz_index == 0, use_container_width=True):
+                    st.session_state.quiz_index -= 1
+                    st.rerun()
+            with next_question:
+                if st.button("Next →", disabled=quiz_index == len(quiz) - 1, use_container_width=True):
+                    st.session_state.quiz_index += 1
+                    st.rerun()
+            with submit:
+                if st.button("Submit quiz", use_container_width=True):
+                    st.session_state.quiz_submitted = True
+                    st.rerun()
+        else:
+            answers = [
+                st.session_state.get(f"quiz_choice_{attempt}_{index}")
+                for index in range(len(quiz))
+            ]
+            score = sum(answer == item["answer"] for answer, item in zip(answers, quiz))
+            st.success(f"Your score: {score}/{len(quiz)}")
+            for number, (answer, item) in enumerate(zip(answers, quiz), start=1):
+                correct = answer == item["answer"]
+                status = "✅ Correct" if correct else f"❌ Your answer: {answer or 'Not answered'}"
+                with st.expander(f"Question {number} — {status}"):
+                    st.markdown(f"**{item['question']}**")
+                    for option, text in item["options"].items():
+                        st.write(f"{option}. {text}")
+                    st.info(f"Correct answer: {item['answer']}")
+                    st.write(item.get("explanation", ""))
+            if st.button("↻ Retry quiz", use_container_width=True):
+                st.session_state.quiz_index = 0
+                st.session_state.quiz_submitted = False
+                st.session_state.quiz_attempt += 1
+                st.rerun()
+            show_download_buttons(quiz_to_markdown(quiz), "quiz")
     else:
         st.info(
             "❓ Generate a quiz from the sidebar to view it here."
