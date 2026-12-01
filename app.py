@@ -63,6 +63,12 @@ if "flashcard_show_answer" not in st.session_state:
     st.session_state.flashcard_show_answer = False
 if "flashcard_revision" not in st.session_state:
     st.session_state.flashcard_revision = []
+if not isinstance(st.session_state.flashcard_revision, list):
+    st.session_state.flashcard_revision = []
+if st.session_state.quiz is not None and not isinstance(st.session_state.quiz, list):
+    st.session_state.quiz = None
+if st.session_state.flashcards is not None and not isinstance(st.session_state.flashcards, list):
+    st.session_state.flashcards = None
 # ------------------------------------
 # Hero Banner
 # ------------------------------------
@@ -399,10 +405,10 @@ with tab4:
         if st.session_state.flashcard_show_answer:
             st.subheader("Back")
             st.success(card["back"])
-            if st.button("Hide answer", key="flashcard_hide_answer", use_container_width=True):
+            if st.button("Hide answer", key="flashcard_hide_answer_button", use_container_width=True):
                 st.session_state.flashcard_show_answer = False
                 st.rerun()
-        elif st.button("Show answer", key="flashcard_show_answer", use_container_width=True):
+        elif st.button("Show answer", key="flashcard_show_answer_button", use_container_width=True):
             st.session_state.flashcard_show_answer = True
             st.rerun()
 
@@ -414,7 +420,7 @@ with tab4:
                 st.rerun()
         with revision:
             revision_label = "✓ Marked" if marked_for_revision else "☆ Mark for revision"
-            if st.button(revision_label, key="flashcard_revision", use_container_width=True):
+            if st.button(revision_label, key="flashcard_revision_toggle", use_container_width=True):
                 if marked_for_revision:
                     st.session_state.flashcard_revision.remove(flashcard_index)
                 else:
