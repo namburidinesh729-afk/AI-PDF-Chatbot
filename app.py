@@ -107,7 +107,7 @@ with dashboard_col2:
 with dashboard_col3:
     st.metric(
         "🧠 Model",
-        "Llama 3.3 70B"
+        "GPT-OSS 120B"
     )
 with dashboard_col4:
     st.metric(
@@ -424,5 +424,5 @@ for message in st.session_state.messages:
         st.markdown(message["content"])    
 st.divider()
 st.caption(
-    "🚀 Built by Dinesh Namburi | Powered by Streamlit • LangChain • FAISS • Hugging Face • Groq (Llama 3.3 70B Versatile)"
+    "🚀 Built by Dinesh Namburi | Powered by Streamlit • LangChain • FAISS • Hugging Face • Groq (GPT-OSS 120B)"
 )
