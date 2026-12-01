@@ -45,7 +45,7 @@ https://github.com/namburidinesh729-afk/AI-PDF-Chatbot
 - 📄 Source Page References
 - ⬇️ Download Generated Content
 - 🔐 Streamlit login, signup, and logout
-- 🎙 Voice dictation for PDF questions (Chrome or Edge)
+- 🎙 Voice dictation for PDF questions
 
 ---
 

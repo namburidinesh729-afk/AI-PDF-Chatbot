@@ -11,10 +11,11 @@ from core.quiz import generate_quiz
 from core.notes import generate_notes
 from core.flashcards import generate_flashcards
 from core.interview import generate_interview_questions
+from core.transcription import transcribe_audio
 from utils.export_pdf import create_pdf
 from utils.export_docx import create_docx
 from auth import check_auth, logout
-from ui.voice_dictation import render_voice_dictation
+import hashlib
 
 st.set_page_config(
     page_title="AI Study Assistant",
@@ -342,9 +343,28 @@ if st.session_state.db is not None:
     st.caption(
         "Ask questions naturally. The AI will answer using information from your uploaded documents."
     )
-    render_voice_dictation()
+    voice_audio = st.audio_input(
+        "🎙 Dictate a question",
+        help="Record your question. It will be transcribed and placed in the chat box.",
+        key="voice_audio",
+    )
+    if voice_audio:
+        audio_hash = hashlib.sha256(voice_audio.getvalue()).hexdigest()
+        if st.session_state.get("last_voice_audio") != audio_hash:
+            with st.spinner("🎙 Transcribing your question..."):
+                try:
+                    transcript = transcribe_audio(voice_audio)
+                    if transcript:
+                        st.session_state.chat_question = transcript
+                        st.session_state.last_voice_audio = audio_hash
+                        st.success("Dictation is ready in the chat box. Review it, then press Enter to send.")
+                    else:
+                        st.warning("No speech was detected. Please record your question again.")
+                except Exception as error:
+                    st.error(f"Voice dictation could not be completed: {error}")
     question = st.chat_input(
-        "💬 Ask any question about your uploaded documents..."
+        "💬 Ask any question about your uploaded documents...",
+        key="chat_question",
     )
     if question:
         # Store User Message
