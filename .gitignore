@@ -28,3 +28,8 @@ dist/
 # Generated Export Files
 *.pdf
 *.docx
+
+# Android / Gradle build files
+android/.gradle/
+android/build/
+android/app/build/
