@@ -334,15 +334,15 @@ with tab2:
             )
             previous, next_question, submit = st.columns(3)
             with previous:
-                if st.button("← Previous", disabled=quiz_index == 0, use_container_width=True):
+                if st.button("← Previous", key="quiz_previous", disabled=quiz_index == 0, use_container_width=True):
                     st.session_state.quiz_index -= 1
                     st.rerun()
             with next_question:
-                if st.button("Next →", disabled=quiz_index == len(quiz) - 1, use_container_width=True):
+                if st.button("Next →", key="quiz_next", disabled=quiz_index == len(quiz) - 1, use_container_width=True):
                     st.session_state.quiz_index += 1
                     st.rerun()
             with submit:
-                if st.button("Submit quiz", use_container_width=True):
+                if st.button("Submit quiz", key="quiz_submit", use_container_width=True):
                     st.session_state.quiz_submitted = True
                     st.rerun()
         else:
@@ -361,7 +361,7 @@ with tab2:
                         st.write(f"{option}. {text}")
                     st.info(f"Correct answer: {item['answer']}")
                     st.write(item.get("explanation", ""))
-            if st.button("↻ Retry quiz", use_container_width=True):
+            if st.button("↻ Retry quiz", key="quiz_retry", use_container_width=True):
                 st.session_state.quiz_index = 0
                 st.session_state.quiz_submitted = False
                 st.session_state.quiz_attempt += 1
@@ -399,29 +399,29 @@ with tab4:
         if st.session_state.flashcard_show_answer:
             st.subheader("Back")
             st.success(card["back"])
-            if st.button("Hide answer", use_container_width=True):
+            if st.button("Hide answer", key="flashcard_hide_answer", use_container_width=True):
                 st.session_state.flashcard_show_answer = False
                 st.rerun()
-        elif st.button("Show answer", use_container_width=True):
+        elif st.button("Show answer", key="flashcard_show_answer", use_container_width=True):
             st.session_state.flashcard_show_answer = True
             st.rerun()
 
         previous, revision, next_card = st.columns(3)
         with previous:
-            if st.button("← Previous", disabled=flashcard_index == 0, use_container_width=True):
+            if st.button("← Previous", key="flashcard_previous", disabled=flashcard_index == 0, use_container_width=True):
                 st.session_state.flashcard_index -= 1
                 st.session_state.flashcard_show_answer = False
                 st.rerun()
         with revision:
             revision_label = "✓ Marked" if marked_for_revision else "☆ Mark for revision"
-            if st.button(revision_label, use_container_width=True):
+            if st.button(revision_label, key="flashcard_revision", use_container_width=True):
                 if marked_for_revision:
                     st.session_state.flashcard_revision.remove(flashcard_index)
                 else:
                     st.session_state.flashcard_revision.append(flashcard_index)
                 st.rerun()
         with next_card:
-            if st.button("Next →", disabled=flashcard_index == len(flashcards) - 1, use_container_width=True):
+            if st.button("Next →", key="flashcard_next", disabled=flashcard_index == len(flashcards) - 1, use_container_width=True):
                 st.session_state.flashcard_index += 1
                 st.session_state.flashcard_show_answer = False
                 st.rerun()
