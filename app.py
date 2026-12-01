@@ -294,7 +294,7 @@ with tab1:
 
 with tab2:
     if st.session_state.quiz:
-        st.write(st.session_state.quiz)
+        st.markdown(st.session_state.quiz)
         show_download_buttons(
             st.session_state.quiz,
             "quiz"
