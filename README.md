@@ -44,6 +44,8 @@ https://github.com/namburidinesh729-afk/AI-PDF-Chatbot
 - 🎯 Interview Questions Generator
 - 📄 Source Page References
 - ⬇️ Download Generated Content
+- 🔐 Streamlit login, signup, and logout
+- 🎙 Voice dictation for PDF questions (Chrome or Edge)
 
 ---
 
@@ -147,6 +149,15 @@ pip install -r requirements.txt
 
 streamlit run app.py
 ```
+
+---
+
+# 📱 Android APK
+
+The `android/` folder contains an Android app that opens the deployed Streamlit
+application, supports PDF selection, and requests microphone access for voice
+dictation. Set `STREAMLIT_APP_URL` in `android/app/build.gradle.kts` to your
+deployed Streamlit URL before building an APK in Android Studio.
 
 ---
 

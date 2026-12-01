@@ -13,11 +13,17 @@ from core.flashcards import generate_flashcards
 from core.interview import generate_interview_questions
 from utils.export_pdf import create_pdf
 from utils.export_docx import create_docx
+from auth import check_auth, logout
+from ui.voice_dictation import render_voice_dictation
+
 st.set_page_config(
     page_title="AI Study Assistant",
     page_icon="📚",
     layout="wide"
 )
+
+if not check_auth():
+    st.stop()
 # ------------------------------------
 # Session State
 # ------------------------------------
@@ -123,6 +129,9 @@ with feature_col2:
 # Sidebar
 # ------------------------------------
 with st.sidebar:
+    if st.button("🚪 Logout", use_container_width=True):
+        logout()
+    st.divider()
     st.header("📂 Upload PDF")
     uploaded_files = st.file_uploader(
         "Choose PDF files",
@@ -333,6 +342,7 @@ if st.session_state.db is not None:
     st.caption(
         "Ask questions naturally. The AI will answer using information from your uploaded documents."
     )
+    render_voice_dictation()
     question = st.chat_input(
         "💬 Ask any question about your uploaded documents..."
     )
