@@ -49,6 +49,8 @@ if "pdf_count" not in st.session_state:
     st.session_state.pdf_count = 0
 if "last_uploaded_file" not in st.session_state:
     st.session_state.last_uploaded_file = ""      
+if "voice_recorder_id" not in st.session_state:
+    st.session_state.voice_recorder_id = 0
 # ------------------------------------
 # Hero Banner
 # ------------------------------------
@@ -168,6 +170,8 @@ with st.sidebar:
                 st.session_state.notes = None
                 st.session_state.flashcards = None
                 st.session_state.interview = None
+                st.session_state.messages = []
+                st.session_state.chat_history = []
             st.success(f"""
         ### ✅ Processing Complete
         📚 **{len(uploaded_files)} PDF(s) processed successfully!**
@@ -184,6 +188,7 @@ with st.sidebar:
     st.divider()
     if st.button("🗑 Clear Chat"):
         st.session_state.messages = []
+        st.session_state.chat_history = []
         st.rerun()
     st.divider()
     st.subheader("⚙️ System Information")
@@ -343,10 +348,14 @@ if st.session_state.db is not None:
     st.caption(
         "Ask questions naturally. The AI will answer using information from your uploaded documents."
     )
+    if st.button("🎙 Record another question", use_container_width=True):
+        st.session_state.voice_recorder_id += 1
+        st.session_state.pop("last_voice_audio", None)
+        st.rerun()
     voice_audio = st.audio_input(
         "🎙 Dictate a question",
         help="Record your question. It will be transcribed and placed in the chat box.",
-        key="voice_audio",
+        key=f"voice_audio_{st.session_state.voice_recorder_id}",
     )
     if voice_audio:
         audio_hash = hashlib.sha256(voice_audio.getvalue()).hexdigest()
