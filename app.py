@@ -189,7 +189,7 @@ with st.sidebar:
     st.subheader("⚙️ System Information")
     st.info("🧠 Embedding\n\nall-MiniLM-L6-v2")
     st.info("🗂️ Vector Database\n\nFAISS")
-    st.info("🤖 AI Model\n\nLlama 3.3 70B")
+    st.info("🤖 AI Model\n\nGPT-OSS 120B")
     st.divider()
     st.subheader("📚 AI Features")
     summary_btn = st.button("📄 Generate Summary")

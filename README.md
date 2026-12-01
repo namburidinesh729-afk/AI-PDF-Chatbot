@@ -96,7 +96,7 @@ https://github.com/namburidinesh729-afk/AI-PDF-Chatbot
       Relevant Context Retrieval
                      │
                      ▼
-        Groq Llama 3.3 70B Model
+     Groq GPT-OSS 120B Model
                      │
                      ▼
  Chat │ Summary │ Quiz │ Notes │ Flashcards
@@ -111,7 +111,7 @@ https://github.com/namburidinesh729-afk/AI-PDF-Chatbot
 - LangChain
 - FAISS
 - Hugging Face Embeddings
-- Groq (Llama 3.3 70B)
+- Groq (GPT-OSS 120B)
 - PyPDF2
 - dotenv
 
