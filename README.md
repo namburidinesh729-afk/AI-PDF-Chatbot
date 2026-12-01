@@ -44,6 +44,8 @@ https://github.com/namburidinesh729-afk/AI-PDF-Chatbot
 - 🎯 Interview Questions Generator
 - 📄 Source Page References
 - ⬇️ Download Generated Content
+- 🔐 Streamlit login, signup, and logout
+- 🎙 Voice dictation for PDF questions (Chrome or Edge)
 
 ---
 
