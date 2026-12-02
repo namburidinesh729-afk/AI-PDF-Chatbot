@@ -56,25 +56,25 @@ https://github.com/namburidinesh729-afk/AI-PDF-Chatbot
 
 ## 🏠 Home
 
-<img src="assets/home.png" width="100%">
+<img src="https://raw.githubusercontent.com/namburidinesh729-afk/AI-PDF-Chatbot/00aeffdfa3202cde8fde7dcf7aa7822b16b9cb8d/assets/home.png" width="100%">
 
 ---
 
 ## 💬 Chat with PDF
 
-<img src="assets/chat.png" width="100%">
+<img src="https://raw.githubusercontent.com/namburidinesh729-afk/AI-PDF-Chatbot/00aeffdfa3202cde8fde7dcf7aa7822b16b9cb8d/assets/chat.png" width="100%">
 
 ---
 
 ## 📄 Summary
 
-<img src="assets/summary.png" width="100%">
+<img src="https://raw.githubusercontent.com/namburidinesh729-afk/AI-PDF-Chatbot/00aeffdfa3202cde8fde7dcf7aa7822b16b9cb8d/assets/summary.png" width="100%">
 
 ---
 
 ## ❓ Quiz
 
-<img src="assets/quiz.png" width="100%">
+<img src="https://raw.githubusercontent.com/namburidinesh729-afk/AI-PDF-Chatbot/00aeffdfa3202cde8fde7dcf7aa7822b16b9cb8d/assets/quiz.png" width="100%">
 
 ---
 
